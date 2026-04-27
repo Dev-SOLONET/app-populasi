@@ -25,17 +25,7 @@ class PopulationController extends Controller
      */
     public function create()
     {
-        // Only show Jawa Tengah
-        $provinces = \Indonesia::allProvinces()
-            ->filter(function ($item) {
-                return strpos($item->name, 'JAWA TENGAH') !== false;
-            })
-            ->map(function ($item) {
-                return [
-                    'id' => $item->id,
-                    'name' => $item->name,
-                ];
-            });
+        $provinces = Province::orderBy('name')->get(['id', 'name'])->toArray();
 
         return view('form', compact('provinces'));
     }
@@ -78,12 +68,7 @@ class PopulationController extends Controller
      */
     public function edit(Population $population)
     {
-        // Only show Jawa Tengah
-        $provinces = \Indonesia::allProvinces()
-            ->filter(function ($item) {
-                return strpos($item->name, 'JAWA TENGAH') !== false;
-            })
-            ->values();
+        $provinces = Province::orderBy('name')->get(['id', 'name'])->toArray();
         return view('population.edit', compact('population', 'provinces'));
     }
 

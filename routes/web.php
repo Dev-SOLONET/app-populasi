@@ -5,7 +5,7 @@ use App\Http\Controllers\IndonesiaController;
 use App\Http\Controllers\PopulationController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('population.index');
 });
 
 // Population Routes
@@ -44,6 +44,44 @@ Route::get('/test-indonesia', function () {
             'message' => $e->getMessage()
         ], 500);
     }
+});
+
+// Debug route to check provinces data
+Route::get('/debug/provinces', function () {
+    try {
+        $provinces = \Indonesia::allProvinces();
+        $provincesArray = [];
+        
+        foreach ($provinces as $item) {
+            $provincesArray[] = [
+                'id' => $item->id ?? 'NO ID',
+                'name' => $item->name ?? 'NO NAME',
+                'type' => get_class($item),
+            ];
+        }
+        
+        return response()->json([
+            'total' => count($provincesArray),
+            'first_10' => array_slice($provincesArray, 0, 10),
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString(),
+        ], 500);
+    }
+});
+
+// Import data instructions - simple version
+Route::get('/import-instructions', function () {
+    $dbStats = [
+        'provinces' => \DB::table('indonesia_provinces')->count(),
+        'cities' => \DB::table('indonesia_cities')->count(),
+        'districts' => \DB::table('indonesia_districts')->count(),
+        'villages' => \DB::table('indonesia_villages')->count(),
+    ];
+
+    return view('import-instructions', compact('dbStats'));
 });
 
 // Indonesia Regional Data Routes

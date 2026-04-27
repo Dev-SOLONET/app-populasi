@@ -40,21 +40,27 @@ class IndonesiaController extends Controller
     public function citiesByProvince($provinceId)
     {
         try {
-            $province = \Indonesia::findProvince($provinceId, ['cities']);
-            $cities = $province && isset($province->cities) ? $province->cities : collect([]);
+            // Get province code first
+            $province = \DB::table('indonesia_provinces')->find($provinceId);
+            
+            if (!$province) {
+                return response()->json(['cities' => []]);
+            }
+            
+            // Get cities by province_code
+            $cities = \DB::table('indonesia_cities')
+                ->where('province_code', $province->code)
+                ->orderBy('name')
+                ->get(['id', 'name']);
             
             $cityData = $cities->map(function($city) {
                 return [
-                    'id' => (string)($city->id ?? $city['id'] ?? null),
-                    'name' => (string)($city->name ?? $city['name'] ?? 'Unknown')
+                    'id' => (string)$city->id,
+                    'name' => (string)$city->name
                 ];
-            })->filter(function($city) {
-                return !empty($city['id']);
             })->values();
             
-            return response()->json([
-                'cities' => $cityData
-            ]);
+            return response()->json(['cities' => $cityData]);
         } catch (\Exception $e) {
             return response()->json(['cities' => []]);
         }
@@ -75,21 +81,27 @@ class IndonesiaController extends Controller
     public function districtsByCity($cityId)
     {
         try {
-            $city = \Indonesia::findCity($cityId, ['districts']);
-            $districts = $city && isset($city->districts) ? $city->districts : collect([]);
+            // Get city code first
+            $city = \DB::table('indonesia_cities')->find($cityId);
+            
+            if (!$city) {
+                return response()->json(['districts' => []]);
+            }
+            
+            // Get districts by city_code
+            $districts = \DB::table('indonesia_districts')
+                ->where('city_code', $city->code)
+                ->orderBy('name')
+                ->get(['id', 'name']);
             
             $districtData = $districts->map(function($district) {
                 return [
-                    'id' => (string)($district->id ?? $district['id'] ?? null),
-                    'name' => (string)($district->name ?? $district['name'] ?? 'Unknown')
+                    'id' => (string)$district->id,
+                    'name' => (string)$district->name
                 ];
-            })->filter(function($district) {
-                return !empty($district['id']);
             })->values();
             
-            return response()->json([
-                'districts' => $districtData
-            ]);
+            return response()->json(['districts' => $districtData]);
         } catch (\Exception $e) {
             return response()->json(['districts' => []]);
         }
@@ -110,21 +122,27 @@ class IndonesiaController extends Controller
     public function villagesByDistrict($districtId)
     {
         try {
-            $district = \Indonesia::findDistrict($districtId, ['villages']);
-            $villages = $district && isset($district->villages) ? $district->villages : collect([]);
+            // Get district code first
+            $district = \DB::table('indonesia_districts')->find($districtId);
+            
+            if (!$district) {
+                return response()->json(['villages' => []]);
+            }
+            
+            // Get villages by district_code
+            $villages = \DB::table('indonesia_villages')
+                ->where('district_code', $district->code)
+                ->orderBy('name')
+                ->get(['id', 'name']);
             
             $villageData = $villages->map(function($village) {
                 return [
-                    'id' => (string)($village->id ?? $village['id'] ?? null),
-                    'name' => (string)($village->name ?? $village['name'] ?? 'Unknown')
+                    'id' => (string)$village->id,
+                    'name' => (string)$village->name
                 ];
-            })->filter(function($village) {
-                return !empty($village['id']);
             })->values();
             
-            return response()->json([
-                'villages' => $villageData
-            ]);
+            return response()->json(['villages' => $villageData]);
         } catch (\Exception $e) {
             return response()->json(['villages' => []]);
         }
